@@ -26,3 +26,12 @@ often. The implementation state corresponding to specification 1.0.0 is tagged
 
 Cite a released version, not the branch. See "Citing this specification" in the
 specification itself.
+
+## Copyright and licence
+
+Copyright © 2026 Prateep Kul.
+
+Licensed under the Apache License, Version 2.0 — see [LICENSE](LICENSE) and
+[NOTICE](NOTICE). You may use, modify and redistribute this specification and
+build implementations of it, provided the copyright notice and the NOTICE file
+are preserved.

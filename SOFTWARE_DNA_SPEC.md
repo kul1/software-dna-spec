@@ -1,6 +1,7 @@
 # Software DNA Specification
 
 **Version 1.0.0** · 4 December 2026
+Copyright © 2026 Prateep Kul. Licensed under the Apache License, Version 2.0.
 
 Software DNA is a portable, structured, human-readable and machine-interpretable
 representation of software intent. A design is authored once, as a map. A core
@@ -243,8 +244,18 @@ identifier; the concept identifier always resolves to the latest version.
 The reference implementation at the time of version 1.0.0 is tagged
 `dna-spec-v1.0.0` in the JindAI repository.
 
-## Licence
+## Copyright and licence
 
-Apache License 2.0. See `LICENSE`. The licence includes an express patent
-grant, so an implementation may be built on this specification without further
-permission.
+Copyright © 2026 Prateep Kul. All rights reserved.
+
+Licensed under the Apache License, Version 2.0 (the "Licence"). You may not use
+this specification except in compliance with the Licence. A copy is in `LICENSE`
+and at http://www.apache.org/licenses/LICENSE-2.0
+
+The Licence includes an express patent grant, so an implementation may be built
+on this specification without further permission. It also requires that this
+copyright notice and the `NOTICE` file be preserved in redistributions.
+
+Unless required by applicable law or agreed to in writing, this specification is
+distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
+either express or implied.
