@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+title: Software DNA Specification
+message: "If you use this specification, please cite the released version you used."
+type: software
+authors:
+  - family-names: Kul
+    given-names: Prateep
+repository-code: "https://github.com/kul1/software-dna-spec"
+abstract: >-
+  A portable, structured, human-readable and machine-interpretable
+  representation of software intent. A design is authored once, as a map; a
+  core program reads that map and runs it, and does not change when the design
+  changes. The same design yields functionally equivalent applications in
+  different target languages.
+keywords:
+  - software design
+  - intermediate representation
+  - model-driven engineering
+  - code generation
+  - portability
+license: Apache-2.0
+version: 1.0.0
+date-released: "2026-12-04"

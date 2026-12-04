@@ -1,0 +1,197 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://github.com/kul1/JindAI/dna/dna_ir.schema.json",
+ "title": "JindAI DNA IR (spec v2 Part B, ir_version 2)",
+ "description": "Written by dnac (jindai_runtime/runtime/core/dnac.py) from dna/index.mm. Runtimes load only this file. Every field is always present; null means 'none', never 'use a default'.",
+ "type": "object",
+ "required": ["ir_version", "dna_spec", "xvars", "contracts", "phrases", "holders", "map"],
+ "additionalProperties": false,
+ "properties": {
+  "ir_version": {"const": 2},
+  "dna_spec": {"type": ["integer", "null"]},
+  "xvars": {"type": "array", "items": {"$ref": "#/$defs/xvar"}},
+  "contracts": {"type": "array", "items": {"$ref": "#/$defs/contract"}},
+  "phrases": {"type": "object", "additionalProperties": {"type": "string"}},
+  "holders": {"type": "array", "items": {"oneOf": [{"$ref": "#/$defs/holder"}, {"$ref": "#/$defs/legacy_holder"}]}},
+  "map": {"type": "array", "items": {"$ref": "#/$defs/map_row"}}
+ },
+ "$defs": {
+  "node_id": {"type": ["string", "null"]},
+  "strings": {"type": "array", "items": {"type": "string"}},
+  "target": {"oneOf": [{"type": "integer", "minimum": 0}, {"const": "END"}]},
+  "opt_target": {"oneOf": [{"type": "integer", "minimum": 0}, {"const": "END"}, {"type": "null"}]},
+  "opt_index": {"type": ["integer", "null"], "minimum": 0},
+  "type_name": {"enum": ["string", "text", "int", "number", "bool", "enum", "list", "map", "none"]},
+  "lit": {
+   "type": "object", "required": ["lit", "type"], "additionalProperties": false,
+   "properties": {"lit": {}, "type": {"$ref": "#/$defs/type_name"}}
+  },
+  "ref": {
+   "type": "object", "required": ["ref", "name"], "additionalProperties": false,
+   "properties": {
+    "ref": {"enum": ["xvar", "local", "param"]},
+    "name": {"type": "string"},
+    "field": {"$ref": "#/$defs/strings"},
+    "key": {"$ref": "#/$defs/value"}
+   }
+  },
+  "text": {
+   "type": "object", "required": ["text"], "additionalProperties": false,
+   "properties": {"text": {"type": "array", "items": {"oneOf": [
+    {"type": "object", "required": ["s"], "additionalProperties": false, "properties": {"s": {"type": "string"}}},
+    {"type": "object", "required": ["slot"], "additionalProperties": false, "properties": {"slot": {"$ref": "#/$defs/ref"}}}
+   ]}}}
+  },
+  "value": {"oneOf": [{"$ref": "#/$defs/lit"}, {"$ref": "#/$defs/ref"}, {"$ref": "#/$defs/text"}]},
+  "cond": {"oneOf": [
+   {"type": "object", "required": ["op", "args"], "additionalProperties": false,
+    "properties": {"op": {"enum": ["and", "or"]}, "args": {"type": "array", "items": {"$ref": "#/$defs/cond"}}}},
+   {"type": "object", "required": ["op", "arg"], "additionalProperties": false,
+    "properties": {"op": {"const": "not"}, "arg": {"$ref": "#/$defs/cond"}}},
+   {"type": "object", "required": ["op", "arg"], "additionalProperties": false,
+    "properties": {"op": {"const": "empty"}, "arg": {"$ref": "#/$defs/value"}}},
+   {"type": "object", "required": ["op", "left", "right"], "additionalProperties": false,
+    "properties": {"op": {"const": "in"}, "left": {"$ref": "#/$defs/value"}, "right": {"$ref": "#/$defs/strings"}}},
+   {"type": "object", "required": ["op", "left", "right"], "additionalProperties": false,
+    "properties": {"op": {"enum": ["=", "!=", "<", "<=", ">", ">=", "contains", "starts_with"]}, "left": {"$ref": "#/$defs/value"}, "right": {"$ref": "#/$defs/value"}}}
+  ]},
+  "param": {
+   "type": "object", "required": ["name", "type", "required", "values"], "additionalProperties": false,
+   "properties": {"name": {"type": "string"}, "type": {"type": "string"}, "required": {"type": "boolean"}, "values": {"$ref": "#/$defs/strings"}}
+  },
+  "pair": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 2},
+  "xvar": {
+   "type": "object",
+   "required": ["name", "node", "type", "values", "default", "owner", "writers", "transitions", "persist", "private", "key"],
+   "additionalProperties": false,
+   "properties": {
+    "name": {"type": "string"}, "node": {"$ref": "#/$defs/node_id"}, "type": {"$ref": "#/$defs/type_name"},
+    "values": {"$ref": "#/$defs/strings"}, "default": {"oneOf": [{"$ref": "#/$defs/lit"}, {"type": "null"}]},
+    "owner": {"type": ["string", "null"]}, "writers": {"$ref": "#/$defs/strings"},
+    "transitions": {"type": "array", "items": {"$ref": "#/$defs/pair"}},
+    "persist": {"type": "string"}, "private": {"type": "boolean"}, "key": {"type": ["string", "null"]}
+   }
+  },
+  "contract": {
+   "type": "object",
+   "required": ["id", "node", "status", "reviewed", "params", "result", "reads", "writes", "emits", "effect", "stream", "gate", "timeout_s", "cancellable", "seat_call", "errors", "env_require"],
+   "additionalProperties": false,
+   "properties": {
+    "id": {"type": "string"}, "node": {"$ref": "#/$defs/node_id"}, "status": {"type": "string"}, "reviewed": {"type": "boolean"},
+    "params": {"type": "array", "items": {"$ref": "#/$defs/param"}},
+    "result": {"type": "object", "required": ["type"], "additionalProperties": false, "properties": {"type": {"type": "string"}}},
+    "reads": {"$ref": "#/$defs/strings"}, "writes": {"$ref": "#/$defs/strings"}, "emits": {"$ref": "#/$defs/strings"},
+    "effect": {"$ref": "#/$defs/strings"}, "stream": {"type": "boolean"}, "gate": {"type": ["string", "null"]},
+    "timeout_s": {"type": "number", "minimum": 0}, "cancellable": {"type": "boolean"},
+    "seat_call": {
+     "type": "object", "required": ["call_key", "cancels", "cancel_write", "error_write"], "additionalProperties": false,
+     "properties": {
+      "call_key": {"type": ["string", "null"]}, "cancels": {"type": ["string", "null"]},
+      "cancel_write": {"type": "array", "items": {"$ref": "#/$defs/pair"}},
+      "error_write": {"type": "array", "items": {"$ref": "#/$defs/pair"}}
+     }
+    },
+    "errors": {"$ref": "#/$defs/strings"}, "env_require": {"$ref": "#/$defs/strings"}
+   }
+  },
+  "call_policy": {
+   "type": "object", "required": ["retry", "retry_wait_s", "retry_on", "silence_s", "on_silence"], "additionalProperties": false,
+   "properties": {
+    "retry": {"type": "integer", "minimum": 0}, "retry_wait_s": {"type": "number", "minimum": 0},
+    "retry_on": {"$ref": "#/$defs/strings"}, "silence_s": {"type": "number", "minimum": 0},
+    "on_silence": {"type": ["string", "null"]}
+   }
+  },
+  "step_base": {
+   "type": "object", "required": ["code", "label", "node", "op"],
+   "properties": {"code": {"type": "string"}, "label": {"type": ["string", "null"]}, "node": {"$ref": "#/$defs/node_id"}}
+  },
+  "step": {"oneOf": [
+   {"allOf": [{"$ref": "#/$defs/step_base"}, {
+    "required": ["primitive", "args", "into", "none_cancels", "next", "on_error", "call"],
+    "properties": {
+     "op": {"const": "call"}, "primitive": {"type": "string"},
+     "args": {"type": "object", "additionalProperties": {"$ref": "#/$defs/value"}},
+     "into": {"oneOf": [{"$ref": "#/$defs/ref"}, {"type": "null"}]},
+     "none_cancels": {"type": "boolean"}, "next": {"$ref": "#/$defs/target"},
+     "on_error": {"$ref": "#/$defs/opt_index"}, "call": {"$ref": "#/$defs/call_policy"},
+     "instruct": {
+      "type": "object", "required": ["context", "extra"], "additionalProperties": false,
+      "properties": {
+       "context": {"oneOf": [{"enum": ["all", "none"]}, {"$ref": "#/$defs/strings"}]},
+       "extra": {"type": "array", "items": {"$ref": "#/$defs/pair"}}
+      }
+     }
+    }
+   }]},
+   {"allOf": [{"$ref": "#/$defs/step_base"}, {
+    "required": ["target", "value", "next"],
+    "properties": {"op": {"const": "set"}, "target": {"$ref": "#/$defs/ref"}, "value": {"$ref": "#/$defs/value"}, "next": {"$ref": "#/$defs/target"}}
+   }]},
+   {"allOf": [{"$ref": "#/$defs/step_base"}, {
+    "required": ["when", "then", "else"],
+    "properties": {"op": {"const": "branch"}, "when": {"$ref": "#/$defs/cond"}, "then": {"$ref": "#/$defs/target"}, "else": {"$ref": "#/$defs/target"}}
+   }]},
+   {"allOf": [{"$ref": "#/$defs/step_base"}, {
+    "required": ["on", "cases", "else"],
+    "properties": {"op": {"const": "branch"}, "on": {"$ref": "#/$defs/value"},
+     "cases": {"type": "object", "additionalProperties": {"$ref": "#/$defs/target"}}, "else": {"$ref": "#/$defs/opt_target"}}
+   }]},
+   {"allOf": [{"$ref": "#/$defs/step_base"}, {
+    "required": ["to", "status", "error_code"],
+    "properties": {"op": {"const": "jump"}, "to": {"$ref": "#/$defs/target"}, "status": {"type": "string"}, "error_code": {"type": ["string", "null"]}}
+   }]},
+   {"allOf": [{"$ref": "#/$defs/step_base"}, {
+    "required": ["until", "timeout_s", "on_timeout", "on_error", "next"],
+    "properties": {"op": {"const": "wait"}, "until": {"$ref": "#/$defs/cond"}, "timeout_s": {"type": "number", "minimum": 0},
+     "on_timeout": {"$ref": "#/$defs/opt_index"}, "on_error": {"$ref": "#/$defs/opt_index"}, "next": {"$ref": "#/$defs/target"}}
+   }]}
+  ]},
+  "run_policy": {
+   "type": "object",
+   "required": ["concurrency", "timeout_s", "max_steps", "gate_timeout_s", "cleanup", "cleanup_timeout_s", "uses", "private", "disabled", "triggers"],
+   "additionalProperties": false,
+   "properties": {
+    "concurrency": {"type": "string"}, "timeout_s": {"type": "number", "minimum": 0},
+    "max_steps": {"type": "integer", "minimum": 1, "maximum": 10000}, "gate_timeout_s": {"type": "number", "minimum": 0},
+    "cleanup": {"$ref": "#/$defs/opt_index"}, "cleanup_timeout_s": {"type": "number", "minimum": 0},
+    "uses": {"$ref": "#/$defs/strings"}, "private": {"type": "boolean"}, "disabled": {"type": "boolean"},
+    "triggers": {"type": "array", "items": {"$ref": "#/$defs/trigger"}}
+   }
+  },
+  "trigger": {"oneOf": [
+   {"type": "object", "required": ["kind"], "additionalProperties": false,
+    "properties": {"kind": {"enum": ["startup", "shutdown"]}}},
+   {"type": "object", "required": ["kind", "seconds"], "additionalProperties": false,
+    "properties": {"kind": {"const": "every"}, "seconds": {"type": "number", "minimum": 0}}},
+   {"type": "object", "required": ["kind", "name", "values"], "additionalProperties": false,
+    "properties": {"kind": {"const": "xvar"}, "name": {"type": "string"}, "values": {"$ref": "#/$defs/strings"}}},
+   {"type": "object", "required": ["kind", "name"], "additionalProperties": false,
+    "properties": {"kind": {"const": "event"}, "name": {"type": "string"}}}
+  ]},
+  "holder": {
+   "type": "object", "required": ["key", "label", "node", "status", "summary", "params", "run", "entry", "steps"],
+   "additionalProperties": false,
+   "properties": {
+    "key": {"type": "string"}, "label": {"type": ["string", "null"]}, "node": {"$ref": "#/$defs/node_id"},
+    "status": {"const": "compiled"}, "summary": {"type": ["string", "null"]},
+    "params": {"type": "array", "items": {"$ref": "#/$defs/param"}}, "run": {"$ref": "#/$defs/run_policy"},
+    "entry": {"$ref": "#/$defs/target"}, "steps": {"type": "array", "items": {"$ref": "#/$defs/step"}}
+   }
+  },
+  "legacy_holder": {
+   "type": "object", "required": ["key", "label", "node", "status", "reason"], "additionalProperties": false,
+   "properties": {
+    "key": {"type": "string"}, "label": {"type": ["string", "null"]}, "node": {"$ref": "#/$defs/node_id"},
+    "status": {"const": "legacy"}, "reason": {"type": "string"}
+   }
+  },
+  "map_row": {
+   "type": "object", "required": ["id", "parent", "text", "icons"], "additionalProperties": false,
+   "properties": {
+    "id": {"$ref": "#/$defs/node_id"}, "parent": {"type": "integer", "minimum": -1},
+    "text": {"type": "string"}, "icons": {"type": "array", "items": {"type": ["string", "null"]}}
+   }
+  }
+ }
+}
